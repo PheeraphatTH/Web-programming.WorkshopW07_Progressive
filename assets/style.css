@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #193447; background: #f5f8fa; }
+header, nav, footer { padding: 16px 24px; background: #e0eeea; }
+nav { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+nav a { color: #193447; }
+main { max-width: 960px; margin: 24px auto; padding: 20px; background: white; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; border: 1px solid #d3e2df; padding: 14px; }
+.compact th, .compact td { padding: 5px; }
+label { display: block; margin: 10px 0; }
+input, select, button { padding: 8px; font: inherit; }
+.error { color: #a12424; }
+.notice { background: #e0eeea; padding: 12px; }
+nav form { margin: 0; }

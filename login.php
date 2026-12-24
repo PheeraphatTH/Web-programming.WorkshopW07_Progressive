@@ -1,0 +1,69 @@
+<?php
+require_once __DIR__ . "/includes/bootstrap.php";
+
+$message = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!validCsrfToken()) {
+        http_response_code(400);
+        $message = "คำขอไม่ถูกต้อง";
+    } elseif (
+        !isset($_POST["username"], $_POST["password"])
+        || !is_string($_POST["username"])
+        || !is_string($_POST["password"])
+    ) {
+        $message = "กรุณากรอกข้อมูลให้ครบ";
+    } else {
+        $username = trim($_POST["username"]);
+        $password = $_POST["password"];
+
+        if ($username === "" || $password === "") {
+            $message = "กรุณากรอกข้อมูลให้ครบ";
+        } else {
+            $passwordHash = '$2y$12$BQbhMWtJX7phGG.GopLjs.ukrFhXa0A7rzRHSrgnVQQbAG0BsQTYy';
+
+            if ($username === "student" && password_verify($password, $passwordHash)) {
+                if (!session_regenerate_id(true)) {
+                    error_log("Unable to regenerate the session ID after login.");
+                    http_response_code(500);
+                    exit("Session error.");
+                }
+
+                $_SESSION["user_id"] = 101;
+                $_SESSION["username"] = "student";
+                $_SESSION["display_name"] = "Student";
+                $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+
+                header("Location: index.php", true, 303);
+                exit;
+            }
+
+            $message = "Username หรือ Password ไม่ถูกต้อง";
+        }
+    }
+}
+
+$pageTitle = "เข้าสู่ระบบ";
+require __DIR__ . "/includes/header.php";
+require __DIR__ . "/includes/nav.php";
+?>
+<main>
+    <h1>เข้าสู่ระบบ</h1>
+    <?php if ($message !== "") { ?>
+        <p class="notice"><?php echo escapeHtml($message); ?></p>
+    <?php } ?>
+    <form method="post" action="login.php">
+        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION["csrf_token"]); ?>">
+        <label>
+            Username
+            <input name="username" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+</main>
+<?php
+require __DIR__ . "/includes/footer.php";
