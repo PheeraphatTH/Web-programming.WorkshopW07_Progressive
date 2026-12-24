@@ -4,7 +4,7 @@ require_once __DIR__ . "/includes/auth.php";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (!validCsrfToken()) {
+    if (!validCsrf($_POST["csrf_token"] ?? null)) {
         http_response_code(400);
         exit("Invalid request.");
     }
@@ -36,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         && is_string($_POST["table_view"])
         && in_array($_POST["table_view"], array("normal", "compact"), true)
     ) {
-        $cookieOptions["expires"] = time() + (7 * 24 * 60 * 60);
+        $cookieOptions["expires"] = time() + (30 * 24 * 60 * 60);
         $cookieSaved = setcookie("table_view", $_POST["table_view"], $cookieOptions);
 
         if (!$cookieSaved) {
@@ -67,7 +67,7 @@ require __DIR__ . "/includes/nav.php";
         <p class="error"><?php echo escapeHtml($message); ?></p>
     <?php } ?>
     <form method="post" action="preferences.php">
-        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION["csrf_token"]); ?>">
+        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml(csrfToken()); ?>">
         <label>
             รูปแบบตาราง
             <select name="table_view">
@@ -78,7 +78,7 @@ require __DIR__ . "/includes/nav.php";
         <button type="submit">บันทึก</button>
     </form>
     <form method="post" action="preferences.php">
-        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION["csrf_token"]); ?>">
+        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml(csrfToken()); ?>">
         <button type="submit" name="reset" value="yes">คืนค่าเริ่มต้น</button>
     </form>
 </main>

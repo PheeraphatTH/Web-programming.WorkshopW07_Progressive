@@ -4,6 +4,7 @@ $scriptDirectory = rtrim(dirname($scriptPath), "/");
 define("APP_BASE_PATH", $scriptDirectory === "" ? "/" : $scriptDirectory . "/");
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_name("WEEK07LAB");
     $sessionStarted = session_start(array(
         "use_strict_mode" => 1,
         "use_only_cookies" => 1,
@@ -22,19 +23,23 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . "/functions.php";
 
-if (!isset($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-
-function validCsrfToken()
+function csrfToken(): string
 {
-    if (
-        !isset($_SESSION["csrf_token"], $_POST["csrf_token"])
-        || !is_string($_SESSION["csrf_token"])
-        || !is_string($_POST["csrf_token"])
-    ) {
-        return false;
+    if (!isset($_SESSION["csrf_token"]) || !is_string($_SESSION["csrf_token"])) {
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
     }
 
-    return hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"]);
+    return $_SESSION["csrf_token"];
+}
+
+function validCsrf($token): bool
+{
+    return is_string($token)
+        && isset($_SESSION["csrf_token"])
+        && is_string($_SESSION["csrf_token"])
+        && hash_equals($_SESSION["csrf_token"], $token);
+}
+
+if (!isset($_SESSION["csrf_token"]) || !is_string($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }

@@ -4,7 +4,7 @@ require_once __DIR__ . "/includes/bootstrap.php";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (!validCsrfToken()) {
+    if (!validCsrf($_POST["csrf_token"] ?? null)) {
         http_response_code(400);
         $message = "คำขอไม่ถูกต้อง";
     } elseif (
@@ -20,9 +20,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($username === "" || $password === "") {
             $message = "กรุณากรอกข้อมูลให้ครบ";
         } else {
-            $passwordHash = '$2y$12$BQbhMWtJX7phGG.GopLjs.ukrFhXa0A7rzRHSrgnVQQbAG0BsQTYy';
+            $accounts = require __DIR__ . "/data/accounts.php";
 
-            if ($username === "student" && password_verify($password, $passwordHash)) {
+            if (isset($accounts[$username]) && password_verify($password, $accounts[$username])) {
                 if (!session_regenerate_id(true)) {
                     error_log("Unable to regenerate the session ID after login.");
                     http_response_code(500);
@@ -30,8 +30,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
 
                 $_SESSION["user_id"] = 101;
-                $_SESSION["username"] = "student";
-                $_SESSION["display_name"] = "Student";
+                $_SESSION["user"] = $username;
+                $_SESSION["username"] = $username;
+                $_SESSION["display_name"] = $username;
                 $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
                 header("Location: index.php", true, 303);
@@ -53,7 +54,7 @@ require __DIR__ . "/includes/nav.php";
         <p class="notice"><?php echo escapeHtml($message); ?></p>
     <?php } ?>
     <form method="post" action="login.php">
-        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml($_SESSION["csrf_token"]); ?>">
+        <input type="hidden" name="csrf_token" value="<?php echo escapeHtml(csrfToken()); ?>">
         <label>
             Username
             <input name="username" required>
