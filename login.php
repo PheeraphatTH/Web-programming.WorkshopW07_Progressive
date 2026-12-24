@@ -63,8 +63,15 @@ require __DIR__ . "/includes/nav.php";
             Password
             <input type="password" name="password" required>
         </label>
+        <button type="button" id="fill-test-account">กรอกบัญชีทดสอบ</button>
         <button type="submit">เข้าสู่ระบบ</button>
     </form>
 </main>
+<script>
+document.getElementById("fill-test-account").addEventListener("click", function () {
+    document.querySelector('input[name="username"]').value = "student";
+    document.querySelector('input[name="password"]').value = "Demo@123";
+});
+</script>
 <?php
 require __DIR__ . "/includes/footer.php";
